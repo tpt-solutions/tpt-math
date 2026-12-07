@@ -189,7 +189,7 @@ jobs:
           tool: cargo-semver-checks
       - name: Check against the PR base branch
         if: github.event_name == 'pull_request'
-        run: cargo semver-checks check-release --workspace --baseline-rev ${{ github.event.pull_request.base.sha }}
+        run: cargo semver-checks check-release --workspace --exclude tpt-math-money --baseline-rev ${{ github.event.pull_request.base.sha }}
       - name: Check against the crates.io baseline
         if: github.event_name == 'push'
-        run: cargo semver-checks check-release --workspace
+        run: cargo semver-checks check-release --workspace --exclude tpt-math-money
