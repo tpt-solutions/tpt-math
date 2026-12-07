@@ -9,6 +9,7 @@ members = [
     "crates/tpt-math-units",
     "crates/tpt-math-units-dyn",
     "crates/tpt-math-exact",
+    "crates/tpt-math-money",
     "crates/tpt-math-linalg",
     "crates/tpt-math-linalg-fixed",
     "crates/tpt-math-geometry",

@@ -29,9 +29,12 @@ jobs:
         # The repo-root rust-toolchain.toml pins stable, which overrides the
         # default set by dtolnay/rust-toolchain. Sanitizer flags need nightly,
         # so force it here. RUSTUP_TOOLCHAIN takes precedence over directory overrides.
+        # cargo-fuzz defaults to the x86_64-unknown-linux-musl target, which is
+        # not installed on the runner and cannot link the AddressSanitizer runtime
+        # (statically linked libc). Pin the gnu target instead.
         env:
           RUSTUP_TOOLCHAIN: nightly
-        run: cargo fuzz run --fuzz-dir fuzz ${{ matrix.target }} -- -max_total_time=300
+        run: cargo fuzz run --fuzz-dir fuzz --target x86_64-unknown-linux-gnu ${{ matrix.target }} -- -max_total_time=300
       - name: Keep any crash reproducer
         if: failure()
         uses: actions/upload-artifact@v7

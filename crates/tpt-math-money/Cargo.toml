@@ -1,0 +1,14 @@
+[package]
+name = "tpt-math-money"
+description = "Exact base-10 decimal and currency-tagged money arithmetic. No floats, no dependencies, no_std."
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true
