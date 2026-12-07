@@ -87,7 +87,10 @@ fn pow10(n: u32) -> Option<i128> {
 
 impl Decimal {
     /// Zero.
-    pub const ZERO: Decimal = Decimal { mantissa: 0, scale: 0 };
+    pub const ZERO: Decimal = Decimal {
+        mantissa: 0,
+        scale: 0,
+    };
 
     /// Builds `mantissa * 10^(-scale)`.
     pub fn new(mantissa: i128, scale: u32) -> Result<Self, MoneyError> {
@@ -159,7 +162,11 @@ impl Decimal {
         if whole.is_empty() && frac.is_empty() {
             return Err(MoneyError::Parse);
         }
-        if !whole.bytes().chain(frac.bytes()).all(|b| b.is_ascii_digit()) {
+        if !whole
+            .bytes()
+            .chain(frac.bytes())
+            .all(|b| b.is_ascii_digit())
+        {
             return Err(MoneyError::Parse);
         }
         if frac.len() as u32 > MAX_SCALE {
@@ -181,7 +188,9 @@ impl Decimal {
     /// Mantissa rescaled to `scale`, which must be at least `self.scale`.
     fn mantissa_at(&self, scale: u32) -> Result<i128, MoneyError> {
         let factor = pow10(scale - self.scale).ok_or(MoneyError::Overflow)?;
-        self.mantissa.checked_mul(factor).ok_or(MoneyError::Overflow)
+        self.mantissa
+            .checked_mul(factor)
+            .ok_or(MoneyError::Overflow)
     }
 
     /// Exact sum.
@@ -242,14 +251,19 @@ impl Decimal {
         let (num, den) = if e >= 0 {
             let factor = pow10(e as u32).ok_or(MoneyError::Overflow)?;
             (
-                self.mantissa.checked_mul(factor).ok_or(MoneyError::Overflow)?,
+                self.mantissa
+                    .checked_mul(factor)
+                    .ok_or(MoneyError::Overflow)?,
                 other.mantissa,
             )
         } else {
             let factor = pow10((-e) as u32).ok_or(MoneyError::Overflow)?;
             (
                 self.mantissa,
-                other.mantissa.checked_mul(factor).ok_or(MoneyError::Overflow)?,
+                other
+                    .mantissa
+                    .checked_mul(factor)
+                    .ok_or(MoneyError::Overflow)?,
             )
         };
         let q = round_div(num, den, mode).ok_or(MoneyError::Overflow)?;
@@ -278,7 +292,11 @@ impl Decimal {
     }
 
     /// Formats with exactly `scale` digits after the point, rounding with `mode`.
-    pub fn to_fixed(&self, scale: u32, mode: Rounding) -> Result<alloc::string::String, MoneyError> {
+    pub fn to_fixed(
+        &self,
+        scale: u32,
+        mode: Rounding,
+    ) -> Result<alloc::string::String, MoneyError> {
         use alloc::string::String;
         use core::fmt::Write;
         let r = self.round(scale, mode)?;
@@ -412,13 +430,19 @@ impl Money {
     /// Sum of two amounts in the same currency.
     pub fn checked_add(&self, other: &Money) -> Result<Money, MoneyError> {
         self.same_currency(other)?;
-        Ok(Money::new(self.amount.checked_add(&other.amount)?, self.currency))
+        Ok(Money::new(
+            self.amount.checked_add(&other.amount)?,
+            self.currency,
+        ))
     }
 
     /// Difference of two amounts in the same currency.
     pub fn checked_sub(&self, other: &Money) -> Result<Money, MoneyError> {
         self.same_currency(other)?;
-        Ok(Money::new(self.amount.checked_sub(&other.amount)?, self.currency))
+        Ok(Money::new(
+            self.amount.checked_sub(&other.amount)?,
+            self.currency,
+        ))
     }
 
     /// Multiplies by a dimensionless factor, such as a quantity or a rate.
@@ -479,7 +503,10 @@ impl Money {
             .map(|units| {
                 let signed = i128::try_from(units).map_err(|_| MoneyError::Overflow)?;
                 let mantissa = if negative { -signed } else { signed };
-                Ok(Money::new(Decimal::normalise(mantissa, scale), self.currency))
+                Ok(Money::new(
+                    Decimal::normalise(mantissa, scale),
+                    self.currency,
+                ))
             })
             .collect()
     }
@@ -545,7 +572,10 @@ mod tests {
     #[test]
     fn overflow_is_an_error_not_a_wrap() {
         let big = Decimal::new(i128::MAX, 0).unwrap();
-        assert_eq!(big.checked_add(&Decimal::from_int(1)), Err(MoneyError::Overflow));
+        assert_eq!(
+            big.checked_add(&Decimal::from_int(1)),
+            Err(MoneyError::Overflow)
+        );
         assert_eq!(
             Decimal::new(i128::MAX / 10, 0)
                 .unwrap()
@@ -562,7 +592,13 @@ mod tests {
 
     #[test]
     fn half_even_rounding_matches_banker_rounding() {
-        let cases = [("2.5", "2"), ("3.5", "4"), ("-2.5", "-2"), ("2.51", "3"), ("2.49", "2")];
+        let cases = [
+            ("2.5", "2"),
+            ("3.5", "4"),
+            ("-2.5", "-2"),
+            ("2.51", "3"),
+            ("2.49", "2"),
+        ];
         for (input, expected) in cases {
             assert_eq!(
                 d(input).round(0, Rounding::HalfEven).unwrap().to_string(),
@@ -584,15 +620,24 @@ mod tests {
     fn division_rounds_to_requested_scale() {
         // 10 / 3 to 2 places.
         assert_eq!(
-            d("10").checked_div(&d("3"), 2, Rounding::HalfEven).unwrap().to_string(),
+            d("10")
+                .checked_div(&d("3"), 2, Rounding::HalfEven)
+                .unwrap()
+                .to_string(),
             "3.33"
         );
         assert_eq!(
-            d("2").checked_div(&d("3"), 2, Rounding::HalfUp).unwrap().to_string(),
+            d("2")
+                .checked_div(&d("3"), 2, Rounding::HalfUp)
+                .unwrap()
+                .to_string(),
             "0.67"
         );
         assert_eq!(
-            d("-1").checked_div(&d("8"), 2, Rounding::HalfEven).unwrap().to_string(),
+            d("-1")
+                .checked_div(&d("8"), 2, Rounding::HalfEven)
+                .unwrap()
+                .to_string(),
             "-0.12"
         );
         assert_eq!(
@@ -630,7 +675,10 @@ mod tests {
         // 19.99 at 15% GST, rounded to cents.
         let gst = nzd("19.99").checked_mul(&d("0.15")).unwrap();
         let rounded = gst.round(2, Rounding::HalfEven).unwrap();
-        assert_eq!(rounded.amount().to_fixed(2, Rounding::HalfEven).unwrap(), "3.00");
+        assert_eq!(
+            rounded.amount().to_fixed(2, Rounding::HalfEven).unwrap(),
+            "3.00"
+        );
         assert_eq!(rounded, nzd("3"));
     }
 
@@ -668,7 +716,13 @@ mod tests {
         assert_eq!(parts[1], nzd("0.01"));
         assert_eq!(parts[3], nzd("0.01"));
         assert_eq!(nzd("1").allocate(2, &[]), Err(MoneyError::InvalidWeights));
-        assert_eq!(nzd("1").allocate(2, &[0, 0]), Err(MoneyError::InvalidWeights));
-        assert_eq!(nzd("1.005").allocate(2, &[1]), Err(MoneyError::PrecisionLoss));
+        assert_eq!(
+            nzd("1").allocate(2, &[0, 0]),
+            Err(MoneyError::InvalidWeights)
+        );
+        assert_eq!(
+            nzd("1.005").allocate(2, &[1]),
+            Err(MoneyError::PrecisionLoss)
+        );
     }
 }
