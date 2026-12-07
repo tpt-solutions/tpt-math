@@ -5,9 +5,9 @@
 //!
 //! `tpt-math-graph` wraps [`petgraph`] (dual `Apache-2.0 OR MIT`, `no_std` +
 //! `alloc`) for the adjacency structures, topological sort and shortest-path
-//! algorithms, and builds the **max-flow** solver in-house on top (petgraph
-//! has no built-in max-flow — an upstream feature request has been open since
-//! 2021).
+//! algorithms, and implements the **max-flow** solver in-house on top. petgraph
+//! 0.8 has its own maximum-flow algorithms in `algo::maximum_flow` (Dinic's and
+//! Ford–Fulkerson), which this crate does not use; [`max_flow`] is Edmonds–Karp.
 //!
 //! # Wrap-vs-in-house split
 //!
