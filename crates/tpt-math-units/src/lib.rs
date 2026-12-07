@@ -37,14 +37,14 @@ pub mod si {
 
 /// `f64`-backed aliases for the most common SI quantities.
 pub mod q {
-    pub use uom::si::area::Area;
-    pub use uom::si::length::Length;
-    pub use uom::si::mass::Mass;
-    pub use uom::si::ratio::Ratio;
-    pub use uom::si::thermodynamic_temperature::ThermodynamicTemperature;
-    pub use uom::si::time::Time;
-    pub use uom::si::velocity::Velocity;
-    pub use uom::si::volume::Volume;
+    pub use uom::si::f64::Area;
+    pub use uom::si::f64::Length;
+    pub use uom::si::f64::Mass;
+    pub use uom::si::f64::Ratio;
+    pub use uom::si::f64::ThermodynamicTemperature;
+    pub use uom::si::f64::Time;
+    pub use uom::si::f64::Velocity;
+    pub use uom::si::f64::Volume;
 }
 
 /// Brings the `f64` SI unit markers and base quantities into scope.
