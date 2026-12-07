@@ -35,7 +35,7 @@ simd-runtime = ["simd", "tpt-simd-blas/runtime-dispatch"]
 
 [dev-dependencies]
 criterion = { workspace = true }
-approx = "0.5"
+approx = "0.7"
 
 [[bench]]
 name = "linalg_complex_bench"
