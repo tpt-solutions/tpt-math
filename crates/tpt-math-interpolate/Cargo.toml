@@ -19,7 +19,7 @@ tpt-math-numeric = { workspace = true, default-features = false }
 
 [dev-dependencies]
 criterion = { workspace = true }
-approx = "0.5"
+approx = "0.7"
 
 [features]
 default = ["std"]
